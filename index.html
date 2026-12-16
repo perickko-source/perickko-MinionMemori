@@ -236,6 +236,11 @@
     display: inline-block;
   }
 
+  .now-playing-text em {
+    opacity: 0.6;
+    font-style: italic;
+  }
+
   .now-playing-text.scrolling {
     animation: marqueeScroll 15s linear infinite;
     padding-left: 100%;
@@ -727,11 +732,18 @@
     nowPlayingText.classList.remove("scrolling");
   });
 
-  // ============ METADATOS DE LA RADIO ============
+  // ============ METADATOS DE LA RADIO (MEJORADO) ============
   const metadataUrl = "https://api.zeno.fm/mounts/metadata/subscribe/ndhkmuknva0uv";
   let eventSource = null;
+  let reconnectTimeout = null;
 
   function actualizarNowPlaying(texto) {
+    if (!texto || texto.trim() === "") {
+      nowPlayingText.innerHTML = "<em>Esperando información...</em>";
+      nowPlayingText.classList.remove("scrolling");
+      return;
+    }
+    
     nowPlayingText.innerHTML = texto;
     nowPlayingText.classList.remove("scrolling");
     
@@ -743,36 +755,72 @@
     }, 50);
   }
 
+  function procesarMetadatos(data) {
+    console.log("📻 Metadatos recibidos:", data);
+    
+    if (!data || typeof data !== "object") {
+      console.warn("Datos inválidos recibidos");
+      return;
+    }
+
+    let streamTitle = data.streamTitle || data.title || "";
+    
+    if (!streamTitle || streamTitle.trim() === "") {
+      actualizarNowPlaying("<em>Esperando información de la canción...</em>");
+      return;
+    }
+
+    if (streamTitle.includes(" - ")) {
+      const parts = streamTitle.split(" - ");
+      const artist = parts[0].trim();
+      const title = parts.slice(1).join(" - ").trim();
+      actualizarNowPlaying(`<strong>${artist}</strong> - ${title}`);
+    } else {
+      actualizarNowPlaying(`<strong>${streamTitle}</strong>`);
+    }
+  }
+
   function conectarMetadata() {
     if (eventSource) {
       eventSource.close();
     }
 
-    eventSource = new EventSource(metadataUrl);
+    console.log("🔌 Conectando a metadatos...");
+    actualizarNowPlaying("<em>Conectando con la radio...</em>");
 
-    eventSource.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        const streamTitle = data.streamTitle || "Sin información";
-        
-        if (streamTitle.includes(" - ")) {
-          const parts = streamTitle.split(" - ");
-          const artist = parts[0].trim();
-          const title = parts.slice(1).join(" - ").trim();
-          actualizarNowPlaying(`<strong>${artist}</strong> - ${title}`);
-        } else {
-          actualizarNowPlaying(`<strong>${streamTitle}</strong>`);
+    try {
+      eventSource = new EventSource(metadataUrl);
+
+      eventSource.onopen = () => {
+        console.log("✅ Conectado a metadatos");
+      };
+
+      eventSource.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          procesarMetadatos(data);
+        } catch (err) {
+          console.error("❌ Error parseando JSON:", err, "Data:", event.data);
         }
-      } catch (err) {
-        console.error("Error parseando metadatos:", err);
-      }
-    };
+      };
 
-    eventSource.onerror = () => {
-      console.warn("Error en conexión de metadatos, reconectando...");
-      actualizarNowPlaying("Reconectando...");
-      setTimeout(conectarMetadata, 5000);
-    };
+      eventSource.onerror = (err) => {
+        console.warn("⚠️ Error en conexión de metadatos:", err);
+        actualizarNowPlaying("<em>Reconectando...</em>");
+        
+        if (reconnectTimeout) {
+          clearTimeout(reconnectTimeout);
+        }
+        
+        reconnectTimeout = setTimeout(() => {
+          console.log("🔄 Reintentando conexión...");
+          conectarMetadata();
+        }, 5000);
+      };
+    } catch (err) {
+      console.error("❌ Error creando EventSource:", err);
+      actualizarNowPlaying("<em>Error de conexión</em>");
+    }
   }
 
   conectarMetadata();
