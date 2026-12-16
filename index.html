@@ -3,18 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Minions · Memoria | Solo 80 y 90 Radio</title>
 
-<!-- Meta tags para compartir en redes sociales -->
+<!-- Meta tags para redes sociales (al principio para mejor compatibilidad) -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://perickko-source.github.io/perickko-MinionMemori/">
 <meta property="og:title" content="🍌 Minions · Juego de Memoria">
 <meta property="og:description" content="¿Puedes encontrar todos los pares de Minions? ¡Pon a prueba tu memoria mientras escuchas Solo 80 y 90 Radio en vivo!">
 <meta property="og:image" content="https://perickko-source.github.io/perickko-MinionMemori/preview.png">
-<meta property="og:url" content="https://perickko-source.github.io/perickko-MinionMemori/">
-<meta property="og:type" content="website">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="🍌 Minions · Juego de Memoria">
 <meta name="twitter:description" content="¿Puedes encontrar todos los pares de Minions? ¡Pon a prueba tu memoria!">
 <meta name="twitter:image" content="https://perickko-source.github.io/perickko-MinionMemori/preview.png">
+
+<title>Minions · Memoria | Solo 80 y 90 Radio</title>
 
 <style>
   :root {
@@ -575,7 +579,7 @@
 
   function voltear(card) {
     initAudio();
-    iniciarTimerPartida(); // El cronómetro arranca con el primer clic
+    iniciarTimerPartida();
 
     if (bloqueado) return;
     if (card.classList.contains("flipped")) return;
@@ -609,7 +613,7 @@
         resetSeleccion();
 
         if (paresEncontrados === NUM_PARES) {
-          detenerTimerPartida(); // ⏱️ Paramos el cronómetro al ganar
+          detenerTimerPartida();
           mostrarModal(true);
         }
       }, 400);
@@ -622,7 +626,7 @@
         resetSeleccion();
 
         if (intentos >= MAX_INTENTOS) {
-          detenerTimerPartida(); // ⏱️ Paramos el cronómetro al perder
+          detenerTimerPartida();
           mostrarModal(false);
         }
       }, 900);
