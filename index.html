@@ -4,21 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<!-- Meta tags para redes sociales (al principio para mejor compatibilidad) -->
+<!-- Meta tags básicas -->
+<title>Minions · Memoria | Solo 80 y 90 Radio</title>
+<meta name="description" content="¿Puedes encontrar todos los pares de Minions? ¡Pon a prueba tu memoria mientras escuchas Solo 80 y 90 Radio en vivo!">
+
+<!-- Open Graph para Facebook, WhatsApp, Telegram -->
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Minions · Juego de Memoria">
+<meta property="og:locale" content="es_ES">
 <meta property="og:url" content="https://perickko-source.github.io/perickko-MinionMemori/">
 <meta property="og:title" content="🍌 Minions · Juego de Memoria">
 <meta property="og:description" content="¿Puedes encontrar todos los pares de Minions? ¡Pon a prueba tu memoria mientras escuchas Solo 80 y 90 Radio en vivo!">
 <meta property="og:image" content="https://perickko-source.github.io/perickko-MinionMemori/preview.png">
+<meta property="og:image:secure_url" content="https://perickko-source.github.io/perickko-MinionMemori/preview.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Minions · Juego de Memoria">
 
+<!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="🍌 Minions · Juego de Memoria">
 <meta name="twitter:description" content="¿Puedes encontrar todos los pares de Minions? ¡Pon a prueba tu memoria!">
 <meta name="twitter:image" content="https://perickko-source.github.io/perickko-MinionMemori/preview.png">
+<meta name="twitter:image:alt" content="Minions · Juego de Memoria">
 
-<title>Minions · Memoria | Solo 80 y 90 Radio</title>
+<!-- Meta tags adicionales para máxima compatibilidad -->
+<meta name="image" content="https://perickko-source.github.io/perickko-MinionMemori/preview.png">
+<link rel="image_src" href="https://perickko-source.github.io/perickko-MinionMemori/preview.png">
 
 <style>
   :root {
@@ -732,7 +745,7 @@
     nowPlayingText.classList.remove("scrolling");
   });
 
-  // ============ METADATOS DE LA RADIO (MEJORADO) ============
+  // ============ METADATOS DE LA RADIO ============
   const metadataUrl = "https://api.zeno.fm/mounts/metadata/subscribe/ndhkmuknva0uv";
   let eventSource = null;
   let reconnectTimeout = null;
