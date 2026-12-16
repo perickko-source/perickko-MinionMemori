@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minions · Memoria | Solo 80 y 90 Radio</title>
+
+<!-- Meta tags para compartir en redes sociales -->
+<meta property="og:title" content="🍌 Minions · Juego de Memoria">
+<meta property="og:description" content="¿Puedes encontrar todos los pares de Minions? ¡Pon a prueba tu memoria mientras escuchas Solo 80 y 90 Radio en vivo!">
+<meta property="og:image" content="https://perickko-source.github.io/perickko-MinionMemori/preview.png">
+<meta property="og:url" content="https://perickko-source.github.io/perickko-MinionMemori/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🍌 Minions · Juego de Memoria">
+<meta name="twitter:description" content="¿Puedes encontrar todos los pares de Minions? ¡Pon a prueba tu memoria!">
+<meta name="twitter:image" content="https://perickko-source.github.io/perickko-MinionMemori/preview.png">
+
 <style>
   :root {
     --color-bg: #0f0f14;
@@ -13,6 +25,8 @@
     --color-text: #f5f5f5;
     --color-success: #4caf50;
     --color-danger: #e74c3c;
+    --color-whatsapp: #25D366;
+    --color-telegram: #0088cc;
     --card-gap: 8px;
     --board-max-size: min(90vw, 90vh - 180px, 520px);
   }
@@ -205,7 +219,6 @@
     50% { opacity: 0.6; }
   }
 
-  /* MARQUEE PARA METADATOS */
   .now-playing-wrap {
     overflow: hidden;
     position: relative;
@@ -295,9 +308,61 @@
 
   .modal p { margin-bottom: 18px; opacity: 0.85; }
 
+  .modal .tiempo-final {
+    display: inline-block;
+    background: rgba(255, 217, 61, 0.15);
+    color: var(--color-card-back);
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-top: 4px;
+    font-size: 0.95rem;
+  }
+
+  /* BOTONES COMPARTIR */
+  .share-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .share-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.85rem;
+    color: white;
+    transition: transform 0.15s, box-shadow 0.15s;
+    text-decoration: none;
+  }
+
+  .share-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  .share-btn svg { width: 18px; height: 18px; fill: white; }
+
+  .share-btn.whatsapp { background: var(--color-whatsapp); }
+  .share-btn.telegram { background: var(--color-telegram); }
+
+  .share-label {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+
   @media (max-width: 400px) {
     :root { --card-gap: 5px; }
     .stat { padding: 6px 10px; font-size: 0.85rem; }
+    .share-btn { padding: 8px 12px; font-size: 0.8rem; }
   }
 </style>
 </head>
@@ -336,6 +401,22 @@
   <div class="modal" id="modalContent">
     <h2 id="modalTitle"></h2>
     <p id="modalMsg"></p>
+    <div id="tiempoFinalBox" style="display:none;">
+      <div class="tiempo-final" id="tiempoFinal"></div>
+    </div>
+    <div id="shareSection" style="display:none; margin-top: 18px;">
+      <div class="share-label">¡Comparte tu victoria!</div>
+      <div class="share-buttons">
+        <a href="#" class="share-btn whatsapp" id="shareWhatsapp" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>
+        <a href="#" class="share-btn telegram" id="shareTelegram" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          Telegram
+        </a>
+      </div>
+    </div>
     <button class="btn" onclick="cerrarModal(); reiniciar();">Jugar otra vez</button>
   </div>
 </div>
@@ -358,7 +439,69 @@
   let paresEncontrados = 0;
   let timerInterval = null;
   let segundos = 0;
+  let partidaIniciada = false;
 
+  // ============ SISTEMA DE SONIDO (Web Audio API) ============
+  let audioCtx = null;
+
+  function initAudio() {
+    if (!audioCtx) {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+        console.warn("Web Audio no soportado");
+      }
+    }
+  }
+
+  function playTone(freq, duration, type = "sine", volume = 0.15) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function sonidoVoltear() {
+    playTone(800, 0.08, "sine", 0.1);
+  }
+
+  function sonidoAcierto() {
+    playTone(523, 0.12, "sine", 0.15);
+    setTimeout(() => playTone(784, 0.18, "sine", 0.15), 100);
+  }
+
+  function sonidoFallo() {
+    playTone(300, 0.15, "sawtooth", 0.1);
+    setTimeout(() => playTone(200, 0.2, "sawtooth", 0.1), 120);
+  }
+
+  // ============ VIBRACIÓN MÓVIL ============
+  function vibrarAcierto() {
+    if (navigator.vibrate) navigator.vibrate(100);
+  }
+
+  function vibrarFallo() {
+    if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+  }
+
+  // ============ TIEMPO ============
+  function formatearTiempo(totalSegundos) {
+    const m = Math.floor(totalSegundos / 60);
+    const s = totalSegundos % 60;
+    if (m === 0) {
+      return `${s}s`;
+    }
+    return `${m}m ${String(s).padStart(2, "0")}s`;
+  }
+
+  // ============ JUEGO ============
   function generarUnicos(cantidad) {
     const set = new Set();
     while (set.size < cantidad) {
@@ -404,15 +547,42 @@
     bloqueado = false;
     intentos = 0;
     paresEncontrados = 0;
+    segundos = 0;
+    partidaIniciada = false;
+    detenerTimerPartida();
     actualizarHUD();
+    document.getElementById("tiempo").textContent = "00:00";
+  }
+
+  function iniciarTimerPartida() {
+    if (partidaIniciada) return;
+    partidaIniciada = true;
+    detenerTimerPartida();
+    timerInterval = setInterval(() => {
+      segundos++;
+      const m = String(Math.floor(segundos / 60)).padStart(2, "0");
+      const s = String(segundos % 60).padStart(2, "0");
+      document.getElementById("tiempo").textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  function detenerTimerPartida() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
   }
 
   function voltear(card) {
+    initAudio();
+    iniciarTimerPartida(); // El cronómetro arranca con el primer clic
+
     if (bloqueado) return;
     if (card.classList.contains("flipped")) return;
     if (card.classList.contains("matched")) return;
 
     card.classList.add("flipped");
+    sonidoVoltear();
 
     if (!carta1) {
       carta1 = card;
@@ -429,6 +599,8 @@
     bloqueado = true;
 
     if (carta1.dataset.id === carta2.dataset.id) {
+      sonidoAcierto();
+      vibrarAcierto();
       setTimeout(() => {
         carta1.classList.add("matched");
         carta2.classList.add("matched");
@@ -437,16 +609,20 @@
         resetSeleccion();
 
         if (paresEncontrados === NUM_PARES) {
+          detenerTimerPartida(); // ⏱️ Paramos el cronómetro al ganar
           mostrarModal(true);
         }
       }, 400);
     } else {
+      sonidoFallo();
+      vibrarFallo();
       setTimeout(() => {
         carta1.classList.remove("flipped");
         carta2.classList.remove("flipped");
         resetSeleccion();
 
         if (intentos >= MAX_INTENTOS) {
+          detenerTimerPartida(); // ⏱️ Paramos el cronómetro al perder
           mostrarModal(false);
         }
       }, 900);
@@ -464,25 +640,50 @@
     document.getElementById("maxIntentos").textContent = MAX_INTENTOS;
   }
 
+  // ============ MODAL Y COMPARTIR ============
   function mostrarModal(gano) {
     const modal = document.getElementById("modal");
     const content = document.getElementById("modalContent");
     const title = document.getElementById("modalTitle");
     const msg = document.getElementById("modalMsg");
+    const shareSection = document.getElementById("shareSection");
+    const tiempoFinalBox = document.getElementById("tiempoFinalBox");
+    const tiempoFinal = document.getElementById("tiempoFinal");
 
     content.classList.remove("win", "lose");
+
+    const tiempoTexto = formatearTiempo(segundos);
 
     if (gano) {
       content.classList.add("win");
       title.textContent = "🎉 ¡Conseguido!";
-      msg.textContent = `Lo lograste en ${intentos} intentos. ¡Supérate!`;
+      msg.textContent = `Lo lograste en ${intentos} intentos.`;
+      tiempoFinal.textContent = `⏱️ Tiempo: ${tiempoTexto}`;
+      tiempoFinalBox.style.display = "block";
+      configurarCompartir(tiempoTexto);
+      shareSection.style.display = "block";
     } else {
       content.classList.add("lose");
       title.textContent = "💀 ¡Perdiste!";
-      msg.textContent = `Agotaste tus ${MAX_INTENTOS} intentos. ¡Inténtalo de nuevo!`;
+      msg.textContent = `Agotaste tus ${MAX_INTENTOS} intentos.`;
+      tiempoFinal.textContent = `⏱️ Tiempo: ${tiempoTexto}`;
+      tiempoFinalBox.style.display = "block";
+      shareSection.style.display = "none";
     }
 
     modal.classList.add("visible");
+  }
+
+  function configurarCompartir(tiempoTexto) {
+    const mensaje = `He ganado al juego de los Minions en ${intentos} intentos y ${tiempoTexto} 🍌 ¿Me superas?`;
+    const url = window.location.href;
+    const textoCompleto = `${mensaje} ${url}`;
+
+    document.getElementById("shareWhatsapp").href = 
+      `https://wa.me/?text=${encodeURIComponent(textoCompleto)}`;
+    
+    document.getElementById("shareTelegram").href = 
+      `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(mensaje)}`;
   }
 
   window.cerrarModal = () => {
@@ -491,10 +692,10 @@
 
   window.reiniciar = iniciarJuego;
 
+  // ============ REPRODUCTOR ============
   const audio = document.getElementById("audio");
   const playBtn = document.getElementById("playBtn");
   const playIcon = document.getElementById("playIcon");
-  const tiempoEl = document.getElementById("tiempo");
   const progressFill = document.getElementById("progressFill");
   const nowPlayingText = document.getElementById("nowPlayingText");
 
@@ -511,38 +712,16 @@
 
   audio.addEventListener("play", () => {
     playIcon.innerHTML = ICON_PAUSE;
-    iniciarTimer();
   });
 
   audio.addEventListener("pause", () => {
     playIcon.innerHTML = ICON_PLAY;
-    detenerTimer();
   });
 
   audio.addEventListener("error", () => {
-    tiempoEl.textContent = "Error";
     nowPlayingText.textContent = "Error de conexión";
     nowPlayingText.classList.remove("scrolling");
   });
-
-  function iniciarTimer() {
-    detenerTimer();
-    timerInterval = setInterval(() => {
-      segundos++;
-      const m = String(Math.floor(segundos / 60)).padStart(2, "0");
-      const s = String(segundos % 60).padStart(2, "0");
-      tiempoEl.textContent = `${m}:${s}`;
-      const pct = (segundos % 60) / 60 * 100;
-      progressFill.style.width = pct + "%";
-    }, 1000);
-  }
-
-  function detenerTimer() {
-    if (timerInterval) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-    }
-  }
 
   // ============ METADATOS DE LA RADIO ============
   const metadataUrl = "https://api.zeno.fm/mounts/metadata/subscribe/ndhkmuknva0uv";
@@ -550,13 +729,12 @@
 
   function actualizarNowPlaying(texto) {
     nowPlayingText.innerHTML = texto;
+    nowPlayingText.classList.remove("scrolling");
     
     setTimeout(() => {
       const wrap = nowPlayingText.parentElement;
       if (nowPlayingText.scrollWidth > wrap.clientWidth) {
         nowPlayingText.classList.add("scrolling");
-      } else {
-        nowPlayingText.classList.remove("scrolling");
       }
     }, 50);
   }
